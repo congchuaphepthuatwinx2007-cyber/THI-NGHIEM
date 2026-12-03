@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thí nghiệm: Một số cách làm sạch nước - Lọc</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            box-sizing: border-box;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+            background: linear-gradient(135deg, #e0f2fe 0%, #f0fdf4 55%, #fefce8 100%);
+        }
+        .btn-edu {
+            transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+            box-shadow: 0 2px 0 rgba(15, 23, 42, 0.12);
+        }
+        .btn-edu:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 6px rgba(15, 23, 42, 0.14);
+        }
+        .btn-edu:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+        .btn-edu:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+        @keyframes shakeWrong {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-6px); }
+            40% { transform: translateX(6px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
+        .shake-error {
+            animation: shakeWrong 0.36s ease-in-out;
+            background-color: #fee2e2 !important;
+            border-color: #ef4444 !important;
+            color: #991b1b !important;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            border-radius: 999px;
+            background: #cbd5e1;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #0284c7;
+            cursor: pointer;
+            border: 2px solid #ffffff;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col select-none">
+
+    <!-- Thanh tiêu đề trên cùng -->
+    <header class="h-12 bg-white/95 border-b border-sky-200 px-3 flex items-center justify-between gap-2 shrink-0 z-20">
+        <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-sky-600 to-teal-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                </svg>
+            </div>
+            <div class="truncate">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-700 bg-sky-100 px-1.5 py-0.5 rounded mr-1.5">Khoa học Lớp 4</span>
+                <span class="font-extrabold text-sm sm:text-base text-slate-900">Thí nghiệm: Một số cách làm sạch nước - Lọc</span>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+            <button id="toggleLabelsBtn" class="btn-edu px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">
+                Nhãn: BẬT
+            </button>
+            <button id="pauseBtn" disabled class="btn-edu px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-300">
+                Tạm dừng
+            </button>
+            <button id="resetAllBtn" class="btn-edu px-2.5 py-1.5 rounded-lg text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                Làm lại
+            </button>
+            <button id="openWorksheetBtn" disabled class="btn-edu px-3 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-600 text-white border border-emerald-700 flex items-center gap-1">
+                <span>Phiếu học tập</span>
+                <span id="worksheetLockBadge" class="text-[10px] bg-black/20 px-1.5 py-0.2 rounded">Chưa xong</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Khung chính 3 cột nằm trọn trong 1 màn hình (không cuộn trang) -->
+    <main class="flex-1 min-h-0 w-full p-2.5 grid grid-cols-12 gap-2.5">
+
+        <!-- CỘT TRÁI (3/12 cột): Thao tác thực hành 7 bước -->
+        <section class="col-span-3 bg-white rounded-2xl border border-sky-200 shadow-sm p-2.5 flex flex-col justify-between min-h-0">
+            <div class="flex items-center justify-between mb-1.5 shrink-0">
+                <h2 class="text-xs font-extrabold text-slate-900 uppercase tracking-wide">Thao tác thực hành</h2>
+                <span id="stepCounterBadge" class="text-[11px] font-bold text-sky-700 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-full">Bước 0/7</span>
+            </div>
+
+            <!-- Cảnh báo khi học sinh bấm sai thứ tự -->
+            <div id="orderAlertBox" class="hidden mb-1.5 px-2.5 py-1.5 rounded-xl bg-rose-50 border border-rose-300 text-rose-800 text-[11px] font-bold leading-tight shrink-0">
+                <span id="orderAlertText">Chưa đúng thứ tự!</span>
+            </div>
+
+            <!-- Danh sách 7 nút bước -->
+            <div class="flex-1 min-h-0 flex flex-col justify-between gap-1.5 overflow-y-auto custom-scroll pr-0.5">
+                <button data-step="1" id="stepBtn1" class="step-btn btn-edu w-full text-left px-2.5 py-2 rounded-xl text-xs font-bold bg-sky-600 text-white flex items-center justify-between gap-1">
+                    <span class="truncate">1. Cắt đôi chai nhựa thành Phần A & B</span>
+                    <span class="step-tag text-[10px] bg-white/20 px-1.5 py-0.5 rounded shrink-0">Làm</span>
+                </button>
+                <button data-step="2" id="stepBtn2" class="step-btn btn-edu w-full text-left px-2.5 py-2 rounded-xl text-xs font-bold bg-sky-50 text-sky-900 border border-sky-200 flex items-center justify-between gap-1">
+                    <span class="truncate">2. Đục lỗ nắp A & thành trên B</span>
+                    <span class="step-tag text-[10px] bg-sky-200/70 px-1.5 py-0.5 rounded shrink-0">B2</span>
+                </button>
+                <button data-step="3" id="stepBtn3" class="step-btn btn-edu w-full text-left px-2.5 py-2 rounded-xl text-xs font-bold bg-sky-50 text-sky-900 border border-sky-200 flex items-center justify-between gap-1">
+                    <span class="truncate">3. Lật ngược Phần A đặt vào Phần B</span>
+                    <span class="step-tag text-[10px] bg-sky-200/70 px-1.5 py-0.5 rounded shrink-0">B3</span>
+                </button>
+                <button data-step="4" id="stepBtn4" class="step-btn btn-edu w-full text-left px-2.5 py-2 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-950 border border-indigo-200 flex items-center justify-between gap-1">
+                    <span class="truncate">4. Cho lớp Bông vào đáy Phần A</span>
+                    <span class="step-tag text-[10px] bg-indigo-200/70 px-1.5 py-0.5 rounded shrink-0">Bông</span>
+                </button>
+                <button data-step="5" id="stepBtn5" class="step-btn btn-edu w-full text-left px-2.5 py-2 rounded-xl text-xs font-bold bg-amber-50 text-amber-950 border border-amber-200 flex items-center justify-between gap-1">
+                    <span class="truncate">5. Cho lớp Cát lên trên lớp bông</span>
+                    <span class="step-tag text-[10px] bg-amber-200/80 px-1.5 py-0.5 rounded shrink-0">Cát</span>
+                </button>
+                <button data-step="6" id="stepBtn6" class="step-btn btn-edu w-full text-left px-2.5 py-2 rounded-xl text-xs font-bold bg-stone-100 text-stone-900 border border-stone-300 flex items-center justify-between gap-1">
+                    <span class="truncate">6. Cho lớp Sỏi lên trên lớp cát</span>
+                    <span class="step-tag text-[10px] bg-stone-300/80 px-1.5 py-0.5 rounded shrink-0">Sỏi</span>
+                </button>
+                <div class="flex gap-1.5">
+                    <button data-step="7" id="stepBtn7" class="step-btn btn-edu flex-1 text-left px-2.5 py-2 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-950 border border-emerald-200 flex items-center justify-between gap-1 min-w-0">
+                        <span class="truncate">7. Rót nước đục & quan sát lọc</span>
+                        <span class="step-tag text-[10px] bg-emerald-200/80 px-1.5 py-0.5 rounded shrink-0">Lọc</span>
+                    </button>
+                    <button id="pourMoreBtn" disabled class="btn-edu px-2 py-2 rounded-xl text-[11px] font-extrabold bg-teal-100 text-teal-900 border border-teal-300 shrink-0">
+                        + Rót thêm
+                    </button>
+                </div>
+            </div>
+
+            <!-- Thanh trạng thái gợi ý ngắn gọn -->
+            <div id="statusBar" class="mt-1.5 pt-1.5 border-t border-slate-100 text-[11px] font-semibold text-slate-600 truncate shrink-0">
+                Bắt đầu: Bấm "1. Cắt đôi chai nhựa thành Phần A & B".
+            </div>
+        </section>
+
+        <!-- CỘT GIỮA (5/12 cột): Khung hình thực hành thí nghiệm căn chính giữa -->
+        <section class="col-span-5 flex flex-col min-h-0">
+            <div id="canvasContainer" class="flex-1 min-h-0 relative bg-white rounded-2xl border border-sky-200 shadow-sm overflow-hidden flex items-center justify-center">
+                <canvas id="simCanvas" class="block w-full h-full"></canvas>
+                <div id="canvasOverlayTitle" class="absolute top-2.5 left-2.5 bg-white/95 backdrop-blur px-2.5 py-1 rounded-lg border border-sky-200 text-[11px] font-extrabold text-slate-800 shadow-xs pointer-events-none">
+                    Chai nhựa PET nguyên vẹn trên bàn thí nghiệm
+                </div>
+            </div>
+        </section>
+
+        <!-- CỘT PHẢI (4/12 cột): Điều chỉnh biến số + Ghi nhận & So sánh kết quả + Cửa sổ soi mẫu phóng đại -->
+        <section class="col-span-4 flex flex-col gap-2 min-h-0">
+            <!-- Khối 1: Điều chỉnh biến số thí nghiệm -->
+            <div class="bg-white rounded-2xl border border-sky-200 shadow-sm p-2 shrink-0">
+                <div class="flex items-center justify-between mb-1">
+                    <h2 class="text-[11px] font-extrabold text-slate-900 uppercase tracking-wide">Điều chỉnh biến số thí nghiệm</h2>
+                    <span class="text-[10px] font-semibold text-slate-500">Tùy chỉnh thực tế</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 text-[11px]">
+                    <!-- Độ đục nước -->
+                    <div>
+                        <div class="font-bold text-slate-700 mb-0.5">Độ đục nước vào:</div>
+                        <div class="grid grid-cols-3 gap-1">
+                            <button data-turb="low" class="turb-btn py-0.5 rounded-md font-bold border border-slate-200 bg-slate-50 text-slate-600">Nhẹ</button>
+                            <button data-turb="medium" class="turb-btn py-0.5 rounded-md font-bold border-2 border-amber-500 bg-amber-50 text-amber-900">Vừa</button>
+                            <button data-turb="high" class="turb-btn py-0.5 rounded-md font-bold border border-slate-200 bg-slate-50 text-slate-600">Rất đục</button>
+                        </div>
+                    </div>
+
+                    <!-- Kích thước lỗ nắp & Tốc độ -->
+                    <div class="flex gap-1.5">
+                        <div class="flex-1">
+                            <div class="font-bold text-slate-700 mb-0.5">Lỗ nắp A:</div>
+                            <div class="grid grid-cols-2 gap-1">
+                                <button data-hole="small" class="hole-btn py-0.5 rounded-md font-bold border-2 border-sky-500 bg-sky-50 text-sky-900">Nhỏ</button>
+                                <button data-hole="large" class="hole-btn py-0.5 rounded-md font-bold border border-slate-200 bg-slate-50 text-slate-600">Lớn</button>
+                            </div>
+                        </div>
+                        <div class="flex-1">
+                            <div class="font-bold text-slate-700 mb-0.5">Tốc độ:</div>
+                            <div class="grid grid-cols-3 gap-0.5">
+                                <button data-spd="0.5" class="spd-btn py-0.5 rounded-md font-bold border border-slate-200 bg-slate-50 text-slate-600">0.5x</button>
+                                <button data-spd="1" class="spd-btn py-0.5 rounded-md font-bold border-2 border-sky-500 bg-sky-50 text-sky-900">1x</button>
+                                <button data-spd="2" class="spd-btn py-0.5 rounded-md font-bold border border-slate-200 bg-slate-50 text-slate-600">2x</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Độ dày 3 lớp Bông / Cát / Sỏi (50% - 150%) -->
+                <div class="mt-1.5 pt-1 border-t border-slate-100 grid grid-cols-3 gap-2 text-[10px]">
+                    <div>
+                        <div class="flex justify-between font-bold text-indigo-900">
+                            <span>Bông</span>
+                            <span id="cottonPct">100%</span>
+                        </div>
+                        <input id="cottonSlider" type="range" min="0.5" max="1.5" step="0.25" value="1" class="w-full mt-0.5">
+                    </div>
+                    <div>
+                        <div class="flex justify-between font-bold text-amber-900">
+                            <span>Cát</span>
+                            <span id="sandPct">100%</span>
+                        </div>
+                        <input id="sandSlider" type="range" min="0.5" max="1.5" step="0.25" value="1" class="w-full mt-0.5">
+                    </div>
+                    <div>
+                        <div class="flex justify-between font-bold text-stone-800">
+                            <span>Sỏi</span>
+                            <span id="gravelPct">100%</span>
+                        </div>
+                        <input id="gravelSlider" type="range" min="0.5" max="1.5" step="0.25" value="1" class="w-full mt-0.5">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Khối 2: Ghi nhận & So sánh kết quả thí nghiệm -->
+            <div class="flex-1 min-h-0 bg-white rounded-2xl border border-sky-200 shadow-sm p-2 flex flex-col">
+                <div class="flex items-center justify-between gap-1 mb-1 shrink-0">
+                    <h2 class="text-[11px] font-extrabold text-slate-900 uppercase tracking-wide truncate">Ghi nhận & So sánh kết quả</h2>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button id="saveCompareBtn" disabled class="btn-edu px-2 py-0.5 rounded-lg text-[10px] font-bold bg-teal-600 text-white">
+                            + Lưu so sánh
+                        </button>
+                        <button id="clearCompareBtn" class="px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">
+                            Xóa
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3 ô chỉ số trực tiếp -->
+                <div class="grid grid-cols-3 gap-1.5 mb-1 shrink-0 text-center">
+                    <div class="bg-sky-50 border border-sky-200 rounded-xl px-1 py-1">
+                        <div class="text-[9.5px] font-semibold text-sky-700 leading-none">Độ trong sau lọc</div>
+                        <div id="statClarity" class="text-xs font-black text-sky-950 mt-0.5">--%</div>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl px-1 py-1">
+                        <div class="text-[9.5px] font-semibold text-amber-800 leading-none">Cặn giữ (S/C/B)</div>
+                        <div id="statTrapped" class="text-[10.5px] font-extrabold text-amber-950 mt-0.5">0 / 0 / 0</div>
+                    </div>
+                    <div class="bg-indigo-50 border border-indigo-200 rounded-xl px-1 py-1">
+                        <div class="text-[9.5px] font-semibold text-indigo-700 leading-none">Tốc độ nhỏ giọt</div>
+                        <div id="statDrip" class="text-[10.5px] font-extrabold text-indigo-950 mt-0.5 truncate">Chưa chảy</div>
+                    </div>
+                </div>
+
+                <!-- Bảng đối chiếu các lần thử -->
+                <div class="flex-1 min-h-0 overflow-auto custom-scroll rounded-xl border border-slate-200">
+                    <table class="w-full text-left border-collapse text-[10.5px]">
+                        <thead class="bg-slate-100 text-slate-700 sticky top-0">
+                            <tr>
+                                <th class="py-1 px-2 font-extrabold">Lần</th>
+                                <th class="py-1 px-2 font-extrabold">Nước</th>
+                                <th class="py-1 px-2 font-extrabold">B/C/S</th>
+                                <th class="py-1 px-2 font-extrabold">Lỗ</th>
+                                <th class="py-1 px-2 font-extrabold">Độ trong</th>
+                            </tr>
+                        </thead>
+                        <tbody id="compareBody" class="divide-y divide-slate-100">
+                            <tr id="compareEmptyRow">
+                                <td colspan="5" class="py-2.5 px-2 text-center text-slate-400 italic">
+                                    Lọc nước xong và bấm "+ Lưu so sánh" để đối chiếu các lần thử.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Khối 3: Cửa sổ soi mẫu phóng đại -->
+            <div class="h-24 bg-white rounded-2xl border border-sky-200 shadow-sm p-2 flex flex-col justify-between shrink-0">
+                <div class="flex items-center justify-between gap-1">
+                    <span class="text-[10.5px] font-extrabold text-slate-800 uppercase tracking-wide truncate">Cửa sổ soi mẫu phóng đại</span>
+                    <span id="sampleSummaryPill" class="text-[9.5px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 shrink-0">Chưa lọc nước</span>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5 flex-1 min-h-0 mt-1">
+                    <div class="bg-slate-50 rounded-xl border border-slate-200 px-1.5 py-1 flex items-center gap-1.5 min-w-0">
+                        <canvas id="beforeSampleCanvas" width="38" height="46" class="w-9 h-11 shrink-0 rounded bg-white border border-slate-200"></canvas>
+                        <div class="min-w-0">
+                            <div class="text-[10px] font-extrabold text-amber-900 truncate">Trước khi lọc</div>
+                            <div id="beforeSampleText" class="text-[9.5px] text-slate-600 leading-tight line-clamp-2">Đục vừa, có hạt đất cát lơ lửng.</div>
+                        </div>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl border border-slate-200 px-1.5 py-1 flex items-center gap-1.5 min-w-0">
+                        <canvas id="afterSampleCanvas" width="38" height="46" class="w-9 h-11 shrink-0 rounded bg-white border border-slate-200"></canvas>
+                        <div class="min-w-0">
+                            <div class="text-[10px] font-extrabold text-sky-900 truncate">Sau khi lọc</div>
+                            <div id="afterSampleText" class="text-[9.5px] text-slate-600 leading-tight line-clamp-2">Chưa có nước thu được ở Phần B.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Cửa sổ nổi PHIẾU HỌC TẬP -->
+    <div id="worksheetModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-2xl max-h-[90vh] rounded-3xl border border-emerald-200 shadow-2xl flex flex-col overflow-hidden">
+            <div class="px-5 py-3.5 bg-gradient-to-r from-emerald-600 to-teal-600 text-white flex items-center justify-between">
+                <div>
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-100">Hoàn thành thí nghiệm • Khoa học Lớp 4</div>
+                    <h2 class="text-lg font-extrabold">PHIẾU HỌC TẬP</h2>
+                </div>
+                <button id="closeWorksheetBtn" class="px-3 py-1 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-extrabold">
+                    Đóng ✕
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto custom-scroll space-y-4 text-xs sm:text-sm">
+                <!-- Câu 1 -->
+                <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200" data-q="1">
+                    <p class="font-extrabold text-slate-900 mb-2">Câu 1: Sau khi chảy qua các lớp sỏi, cát, bông, các chất không hòa tan trong nước đã đi đâu?</p>
+                    <div class="space-y-1.5">
+                        <button data-ans="A" class="q1-btn w-full text-left px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-sky-50 font-medium">A. Tan hết vào trong nước.</button>
+                        <button data-ans="B" class="q1-btn w-full text-left px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-sky-50 font-medium">B. Bị giữ lại ở các lớp sỏi, cát, bông.</button>
+                        <button data-ans="C" class="q1-btn w-full text-left px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-sky-50 font-medium">C. Chảy hết xuống Phần B cùng với nước.</button>
+                    </div>
+                    <div id="fbQ1" class="hidden mt-2 text-xs font-bold"></div>
+                </div>
+
+                <!-- Câu 2 -->
+                <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200" data-q="2">
+                    <p class="font-extrabold text-slate-900 mb-2">Câu 2: Cách lọc nước trong thí nghiệm trên có tác dụng gì?</p>
+                    <div class="space-y-1.5">
+                        <button data-ans="A" class="q2-btn w-full text-left px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-sky-50 font-medium">A. Loại bỏ được các chất không hòa tan trong nước.</button>
+                        <button data-ans="B" class="q2-btn w-full text-left px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-sky-50 font-medium">B. Loại bỏ được tất cả các chất hòa tan và vi khuẩn trong nước.</button>
+                        <button data-ans="C" class="q2-btn w-full text-left px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-sky-50 font-medium">C. Làm cho nước trở nên ngọt hơn và có thể uống ngay không cần đun sôi.</button>
+                    </div>
+                    <div id="fbQ2" class="hidden mt-2 text-xs font-bold"></div>
+                </div>
+
+                <!-- Câu 3 -->
+                <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200" data-q="3">
+                    <p class="font-extrabold text-slate-900 mb-2">Câu 3: Nước thu được ở Phần B sau khi lọc qua sỏi, cát, bông đã có thể uống trực tiếp ngay được chưa? Vì sao?</p>
+                    <div class="space-y-1.5">
+                        <button data-ans="A" class="q3-btn w-full text-left px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-sky-50 font-medium">A. Uống được ngay vì nước đã nhìn thấy rất trong.</button>
+                        <button data-ans="B" class="q3-btn w-full text-left px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-sky-50 font-medium">B. Chưa uống được ngay vì cách lọc này chỉ loại bỏ chất không hòa tan, trong nước vẫn có thể còn vi khuẩn và các chất hòa tan có hại.</button>
+                        <button data-ans="C" class="q3-btn w-full text-left px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-sky-50 font-medium">C. Uống được ngay nếu rót thêm một ít nước đục vào.</button>
+                    </div>
+                    <div id="fbQ3" class="hidden mt-2 text-xs font-bold"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * MÔ PHỎNG: THÍ NGHIỆM MỘT SỐ CÁCH LÀM SẠCH NƯỚC - LỌC (KHOA HỌC LỚP 4)
+         */
+        const canvas = document.getElementById('simCanvas');
+        const ctx = canvas.getContext('2d');
+        const canvasContainer = document.getElementById('canvasContainer');
+
+        const beforeSampleCanvas = document.getElementById('beforeSampleCanvas');
+        const bscCtx = beforeSampleCanvas.getContext('2d');
+        const afterSampleCanvas = document.getElementById('afterSampleCanvas');
+        const ascCtx = afterSampleCanvas.getContext('2d');
+
+        const sim = {
+            completedStep: 0,
+            isPaused: false,
+            showLabels: true,
+            experimentFinished: false,
+            worksheetAutoOpened: false,
+
+            turbidity: 'medium',
+            cottonThick: 1.0,
+            sandThick: 1.0,
+            gravelThick: 1.0,
+            holeSize: 'small',
+            speed: 1.0,
+
+            cutProg: 0,
+            pierceProg: 0,
+            assembleProg: 0,
+            cottonProg: 0,
+            sandProg: 0,
+            gravelProg: 0,
+
+            isPouring: false,
+            pourTilt: 0,
+            beakerWater: 1.0,
+            topWater: 0.0,
+            seepProg: 0.0,
+            filteredWater: 0.0,
+
+            trappedGravel: 0,
+            trappedSand: 0,
+            trappedCotton: 0,
+            escapedFine: 0,
+            compareCount: 0,
+
+            pebbles: [],
+            sandGrains: [],
+            cottonClouds: [],
+            cottonStrands: [],
+            dirtParticles: [],
+            drops: [],
+            ripples: [],
+            pourStreamDots: [],
+            fallingItems: [],
+            audioCtx: null
+        };
+
+        const stepNames = [
+            '',
+            'Bước 1: Cắt đôi chai nhựa thành Phần A & B',
+            'Bước 2: Đục lỗ nắp A & thành trên B',
+            'Bước 3: Lật ngược Phần A đặt vào Phần B',
+            'Bước 4: Cho lớp Bông vào đáy Phần A',
+            'Bước 5: Cho lớp Cát lên trên lớp bông',
+            'Bước 6: Cho lớp Sỏi lên trên lớp cát',
+            'Bước 7: Rót nước đục & quan sát lọc'
+        ];
+
+        function playWrongOrderBeep() {
+            try {
+                if (!sim.audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) sim.audioCtx = new AudioContextClass();
+                }
+                if (sim.audioCtx && sim.audioCtx.state === 'suspended') {
+                    sim.audioCtx.resume();
+                }
+                if (sim.audioCtx) {
+                    const osc = sim.audioCtx.createOscillator();
+                    const gain = sim.audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(240, sim.audioCtx.currentTime);
+                    osc.frequency.linearRampToValueAtTime(175, sim.audioCtx.currentTime + 0.18);
+                    gain.gain.setValueAtTime(0.08, sim.audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, sim.audioCtx.currentTime + 0.2);
+                    osc.connect(gain);
+                    gain.connect(sim.audioCtx.destination);
+                    osc.start();
+                    osc.stop(sim.audioCtx.currentTime + 0.2);
+                }
+            } catch (err) {}
+        }
+
+        function triggerWrongOrderAlert(clickedStep, btnElement) {
+            const expectedStep = sim.completedStep + 1;
+            const alertBox = document.getElementById('orderAlertBox');
+            const alertText = document.getElementById('orderAlertText');
+
+            if (expectedStep <= 7) {
+                alertText.textContent = `Chưa đúng thứ tự! Em cần làm "${stepNames[expectedStep]}" trước khi bấm Bước ${clickedStep}.`;
+            } else {
+                alertText.textContent = 'Các bước chuẩn bị và lọc đã được thực hiện. Em có thể bấm "+ Rót thêm" hoặc mở Phiếu học tập.';
+            }
+
+            alertBox.classList.remove('hidden');
+            if (btnElement) {
+                btnElement.classList.remove('shake-error');
+                void btnElement.offsetWidth;
+                btnElement.classList.add('shake-error');
+                setTimeout(() => btnElement.classList.remove('shake-error'), 400);
+            }
+            playWrongOrderBeep();
+        }
+
+        function hideOrderAlert() {
+            document.getElementById('orderAlertBox').classList.add('hidden');
+        }
+
+        function initTextures() {
+            sim.pebbles = [];
+            sim.sandGrains = [];
+            sim.cottonClouds = [];
+            sim.cottonStrands = [];
+
+            const pebbleColors = ['#78716c', '#a8a29e', '#57534e', '#d6d3d1', '#8c7f73', '#64748b'];
+            for (let i = 0; i < 140; i++) {
+                sim.pebbles.push({
+                    nx: Math.random(),
+                    ny: Math.random(),
+                    rx: 4.2 + Math.random() * 4.2,
+                    ry: 3.0 + Math.random() * 2.8,
+                    rot: Math.random() * Math.PI,
+                    color: pebbleColors[i % pebbleColors.length]
+                });
+            }
+
+            const sandColors = ['#eab308', '#ca8a04', '#facc15', '#b45309', '#fde047', '#a16207'];
+            for (let i = 0; i < 480; i++) {
+                sim.sandGrains.push({
+                    nx: Math.random(),
+                    ny: Math.random(),
+                    r: 1.0 + Math.random() * 1.3,
+                    color: sandColors[i % sandColors.length]
+                });
+            }
+
+            for (let i = 0; i < 50; i++) {
+                sim.cottonClouds.push({
+                    nx: 0.06 + Math.random() * 0.88,
+                    ny: 0.08 + Math.random() * 0.84,
+                    r: 6.5 + Math.random() * 7
+                });
+            }
+
+            for (let i = 0; i < 42; i++) {
+                sim.cottonStrands.push({
+                    nx: 0.08 + Math.random() * 0.84,
+                    ny: 0.1 + Math.random() * 0.8,
+                    rx: 5.5 + Math.random() * 7.5,
+                    ry: 2.8 + Math.random() * 3.6,
+                    sAngle: (i * 0.7) % (Math.PI * 2),
+                    eAngle: ((i * 0.7) % (Math.PI * 2)) + 1.4
+                });
+            }
+        }
+
+        function resetExperiment() {
+            sim.completedStep = 0;
+            sim.isPaused = false;
+            sim.experimentFinished = false;
+            sim.worksheetAutoOpened = false;
+
+            sim.cutProg = 0;
+            sim.pierceProg = 0;
+            sim.assembleProg = 0;
+            sim.cottonProg = 0;
+            sim.sandProg = 0;
+            sim.gravelProg = 0;
+
+            sim.isPouring = false;
+            sim.pourTilt = 0;
+            sim.beakerWater = 1.0;
+            sim.topWater = 0.0;
+            sim.seepProg = 0.0;
+            sim.filteredWater = 0.0;
+
+            sim.trappedGravel = 0;
+            sim.trappedSand = 0;
+            sim.trappedCotton = 0;
+            sim.escapedFine = 0;
+
+            sim.dirtParticles = [];
+            sim.drops = [];
+            sim.ripples = [];
+            sim.pourStreamDots = [];
+            sim.fallingItems = [];
+
+            hideOrderAlert();
+            document.getElementById('worksheetModal').classList.add('hidden');
+            syncControlsUI();
+            updateReadoutsAndSamples();
+        }
+
+        function isPrevStepDone() {
+            if (sim.completedStep === 0) return true;
+            if (sim.completedStep === 1) return sim.cutProg >= 1;
+            if (sim.completedStep === 2) return sim.pierceProg >= 1;
+            if (sim.completedStep === 3) return sim.assembleProg >= 1;
+            if (sim.completedStep === 4) return sim.cottonProg >= 1;
+            if (sim.completedStep === 5) return sim.sandProg >= 1;
+            if (sim.completedStep === 6) return sim.gravelProg >= 1;
+            return true;
+        }
+
+        function syncControlsUI() {
+            document.getElementById('stepCounterBadge').textContent = `Bước ${sim.completedStep}/7`;
+            document.getElementById('pauseBtn').disabled = sim.completedStep === 0;
+            document.getElementById('pauseBtn').textContent = sim.isPaused ? 'Tiếp tục' : 'Tạm dừng';
+
+            const wsBtn = document.getElementById('openWorksheetBtn');
+            const wsBadge = document.getElementById('worksheetLockBadge');
+            if (sim.experimentFinished) {
+                wsBtn.disabled = false;
+                wsBtn.classList.add('ring-2', 'ring-emerald-300');
+                wsBadge.textContent = 'Mở ngay';
+            } else {
+                wsBtn.disabled = true;
+                wsBtn.classList.remove('ring-2', 'ring-emerald-300');
+                wsBadge.textContent = 'Chưa xong';
+            }
+
+            for (let i = 1; i <= 7; i++) {
+                const btn = document.getElementById(`stepBtn${i}`);
+                const tag = btn.querySelector('.step-tag');
+                btn.classList.remove('ring-2', 'ring-sky-400', 'opacity-70');
+                if (i < sim.completedStep) {
+                    btn.classList.add('opacity-70');
+                    tag.textContent = 'Xong ✓';
+                } else if (i === sim.completedStep) {
+                    btn.classList.add('ring-2', 'ring-sky-400');
+                    tag.textContent = isPrevStepDone() ? 'Xong ✓' : 'Đang...';
+                } else if (i === sim.completedStep + 1 && isPrevStepDone()) {
+                    btn.classList.add('ring-2', 'ring-sky-400');
+                    tag.textContent = 'Bấm làm';
+                } else {
+                    tag.textContent = `B${i}`;
+                }
+            }
+
+            document.getElementById('pourMoreBtn').disabled = !(sim.completedStep === 7 && !sim.isPouring && sim.beakerWater <= 0.02);
+            document.getElementById('saveCompareBtn').disabled = !(sim.completedStep === 7 && sim.filteredWater > 0.08);
+
+            const overlayTitle = document.getElementById('canvasOverlayTitle');
+            const statusBar = document.getElementById('statusBar');
+
+            if (sim.completedStep === 0) {
+                overlayTitle.textContent = 'Chai nhựa PET nguyên vẹn trên bàn thí nghiệm';
+                statusBar.textContent = 'Bắt đầu: Bấm "1. Cắt đôi chai nhựa thành Phần A & B".';
+            } else if (sim.completedStep <= 7) {
+                overlayTitle.textContent = stepNames[sim.completedStep];
+                if (sim.completedStep < 7) {
+                    statusBar.textContent = isPrevStepDone()
+                        ? `Tiếp theo: Bấm "${stepNames[sim.completedStep + 1]}".`
+                        : `Đang thực hiện ${stepNames[sim.completedStep]}...`;
+                } else {
+                    statusBar.textContent = sim.experimentFinished
+                        ? 'Đã lọc xong! Phiếu học tập đã sẵn sàng.'
+                        : 'Đang rót nước đục & quan sát quá trình lọc qua Sỏi → Cát → Bông...';
+                }
+            }
+        }
+
+        document.querySelectorAll('.step-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const targetStep = parseInt(btn.dataset.step, 10);
+                const expectedStep = sim.completedStep + 1;
+
+                if (targetStep !== expectedStep || !isPrevStepDone()) {
+                    triggerWrongOrderAlert(targetStep, btn);
+                    return;
+                }
+
+                hideOrderAlert();
+                sim.completedStep = targetStep;
+
+                if (targetStep === 4) {
+                    spawnFallingMedia('cotton', 16);
+                } else if (targetStep === 5) {
+                    spawnFallingMedia('sand', 42);
+                } else if (targetStep === 6) {
+                    spawnFallingMedia('gravel', 26);
+                } else if (targetStep === 7) {
+                    startPouring();
+                }
+
+                syncControlsUI();
+            });
+        });
+
+        document.getElementById('pourMoreBtn').addEventListener('click', () => {
+            if (sim.completedStep === 7 && !sim.isPouring) {
+                hideOrderAlert();
+                startPouring();
+                syncControlsUI();
+            }
+        });
+
+        function startPouring() {
+            sim.isPouring = true;
+            sim.pourTilt = 0;
+            sim.beakerWater = 1.0;
+        }
+
+        function spawnFallingMedia(type, count) {
+            for (let i = 0; i < count; i++) {
+                sim.fallingItems.push({
+                    type,
+                    nx: 0.14 + Math.random() * 0.72,
+                    yOff: -Math.random() * 85 - 12,
+                    vy: 2.6 + Math.random() * 2.4,
+                    size: type === 'cotton' ? 9 + Math.random() * 5 : (type === 'gravel' ? 4 + Math.random() * 2.8 : 2)
+                });
+            }
+        }
+
+        function spawnDirtBatch(count) {
+            const holePenalty = sim.holeSize === 'large' ? 0.12 : 0;
+            for (let i = 0; i < count; i++) {
+                const r = Math.random();
+                let targetLayer = 'gravel';
+                let size = 3.0 + Math.random() * 2.0;
+
+                if (r < 0.42) {
+                    targetLayer = 'gravel';
+                    size = 3.0 + Math.random() * 2.0;
+                } else if (r < 0.78) {
+                    targetLayer = 'sand';
+                    size = 1.9 + Math.random() * 1.1;
+                } else {
+                    const escapeProb = Math.max(0, (1.1 - sim.cottonThick) * 0.35 + (1.0 - sim.sandThick) * 0.2 + holePenalty);
+                    if (Math.random() < escapeProb) {
+                        targetLayer = 'escape';
+                        size = 1.2 + Math.random() * 0.6;
+                    } else {
+                        targetLayer = 'cotton';
+                        size = 1.4 + Math.random() * 0.8;
+                    }
+                }
+
+                sim.dirtParticles.push({
+                    nx: 0.08 + Math.random() * 0.84,
+                    ny: Math.random() * 0.75,
+                    vy: 0.0022 + Math.random() * 0.0022,
+                    vx: (Math.random() - 0.5) * 0.0018,
+                    size,
+                    targetLayer,
+                    stopFrac: 0.15 + Math.random() * 0.7,
+                    trapped: false,
+                    counted: false,
+                    color: r > 0.5 ? '#5c4033' : '#3e2723'
+                });
+            }
+        }
+
+        document.querySelectorAll('.turb-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                sim.turbidity = btn.dataset.turb;
+                document.querySelectorAll('.turb-btn').forEach(b => {
+                    b.className = 'turb-btn py-0.5 rounded-md font-bold border border-slate-200 bg-slate-50 text-slate-600';
+                });
+                btn.className = 'turb-btn py-0.5 rounded-md font-bold border-2 border-amber-500 bg-amber-50 text-amber-900';
+                updateReadoutsAndSamples();
+            });
+        });
+
+        document.querySelectorAll('.hole-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                sim.holeSize = btn.dataset.hole;
+                document.querySelectorAll('.hole-btn').forEach(b => {
+                    b.className = 'hole-btn py-0.5 rounded-md font-bold border border-slate-200 bg-slate-50 text-slate-600';
+                });
+                btn.className = 'hole-btn py-0.5 rounded-md font-bold border-2 border-sky-500 bg-sky-50 text-sky-900';
+            });
+        });
+
+        document.querySelectorAll('.spd-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                sim.speed = parseFloat(btn.dataset.spd);
+                document.querySelectorAll('.spd-btn').forEach(b => {
+                    b.className = 'spd-btn py-0.5 rounded-md font-bold border border-slate-200 bg-slate-50 text-slate-600';
+                });
+                btn.className = 'spd-btn py-0.5 rounded-md font-bold border-2 border-sky-500 bg-sky-50 text-sky-900';
+            });
+        });
+
+        document.getElementById('cottonSlider').addEventListener('input', e => {
+            sim.cottonThick = parseFloat(e.target.value);
+            document.getElementById('cottonPct').textContent = Math.round(sim.cottonThick * 100) + '%';
+        });
+        document.getElementById('sandSlider').addEventListener('input', e => {
+            sim.sandThick = parseFloat(e.target.value);
+            document.getElementById('sandPct').textContent = Math.round(sim.sandThick * 100) + '%';
+        });
+        document.getElementById('gravelSlider').addEventListener('input', e => {
+            sim.gravelThick = parseFloat(e.target.value);
+            document.getElementById('gravelPct').textContent = Math.round(sim.gravelThick * 100) + '%';
+        });
+
+        document.getElementById('toggleLabelsBtn').addEventListener('click', () => {
+            sim.showLabels = !sim.showLabels;
+            document.getElementById('toggleLabelsBtn').textContent = sim.showLabels ? 'Nhãn: BẬT' : 'Nhãn: TẮT';
+        });
+
+        document.getElementById('pauseBtn').addEventListener('click', () => {
+            sim.isPaused = !sim.isPaused;
+            syncControlsUI();
+        });
+
+        document.getElementById('resetAllBtn').addEventListener('click', resetExperiment);
+
+        document.getElementById('openWorksheetBtn').addEventListener('click', () => {
+            if (sim.experimentFinished) {
+                document.getElementById('worksheetModal').classList.remove('hidden');
+            }
+        });
+        document.getElementById('closeWorksheetBtn').addEventListener('click', () => {
+            document.getElementById('worksheetModal').classList.add('hidden');
+        });
+
+        const quizAnswers = {
+            1: { correct: 'B', ok: 'Chính xác! Các hạt đất, cát không hòa tan bị giữ lại ở các lớp sỏi, cát và bông.', bad: 'Chưa đúng. Hãy quan sát các hạt cặn đọng lại ở lớp sỏi, cát và bông.' },
+            2: { correct: 'A', ok: 'Chính xác! Cách lọc giúp loại bỏ được các chất không hòa tan trong nước.', bad: 'Chưa đúng. Lọc chỉ loại bỏ các chất không hòa tan, không loại bỏ hết chất hòa tan hay vi khuẩn.' },
+            3: { correct: 'B', ok: 'Chính xác! Nước lọc nhìn trong hơn nhưng chưa uống trực tiếp được vì còn có thể chứa vi khuẩn hoặc chất hòa tan có hại.', bad: 'Chưa đúng. Nước lọc qua sỏi, cát, bông chưa thể uống sống ngay được.' }
+        };
+
+        [1, 2, 3].forEach(qNum => {
+            document.querySelectorAll(`.q${qNum}-btn`).forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const chosen = btn.dataset.ans;
+                    const cfg = quizAnswers[qNum];
+                    const fb = document.getElementById(`fbQ${qNum}`);
+
+                    document.querySelectorAll(`.q${qNum}-btn`).forEach(b => {
+                        b.className = `q${qNum}-btn w-full text-left px-3 py-2 rounded-xl border border-slate-300 bg-white font-medium`;
+                    });
+
+                    fb.classList.remove('hidden');
+                    if (chosen === cfg.correct) {
+                        btn.className = `q${qNum}-btn w-full text-left px-3 py-2 rounded-xl border-2 border-emerald-500 bg-emerald-100 text-emerald-950 font-bold`;
+                        fb.className = 'mt-2 text-xs font-bold text-emerald-700';
+                        fb.textContent = cfg.ok;
+                    } else {
+                        btn.className = `q${qNum}-btn w-full text-left px-3 py-2 rounded-xl border-2 border-rose-400 bg-rose-100 text-rose-950 font-bold`;
+                        fb.className = 'mt-2 text-xs font-bold text-rose-700';
+                        fb.textContent = cfg.bad;
+                    }
+                });
+            });
+        });
+
+        function calcClarity() {
+            let score = 98;
+            if (sim.cottonThick < 0.8) score -= 10;
+            if (sim.sandThick < 0.8) score -= 8;
+            if (sim.gravelThick < 0.8) score -= 3;
+            if (sim.holeSize === 'large') score -= 5;
+            if (sim.turbidity === 'high') score -= 4;
+            score -= Math.min(12, sim.escapedFine * 1.5);
+            return Math.max(68, Math.min(99, Math.round(score)));
+        }
+
+        document.getElementById('saveCompareBtn').addEventListener('click', () => {
+            sim.compareCount++;
+            const emptyRow = document.getElementById('compareEmptyRow');
+            if (emptyRow) emptyRow.remove();
+
+            const clarity = calcClarity();
+            const turbShort = { low: 'Nhẹ', medium: 'Vừa', high: 'Rất đục' }[sim.turbidity];
+            const bcsShort = `${Math.round(sim.cottonThick * 100)}/${Math.round(sim.sandThick * 100)}/${Math.round(sim.gravelThick * 100)}`;
+            const holeShort = sim.holeSize === 'small' ? 'Nhỏ' : 'Lớn';
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td class="py-1 px-2 font-extrabold text-sky-800">#${sim.compareCount}</td>
+                <td class="py-1 px-2">${turbShort}</td>
+                <td class="py-1 px-2">${bcsShort}</td>
+                <td class="py-1 px-2">${holeShort}</td>
+                <td class="py-1 px-2 font-extrabold ${clarity >= 90 ? 'text-emerald-700' : 'text-amber-700'}">${clarity}%</td>
+            `;
+            document.getElementById('compareBody').appendChild(tr);
+        });
+
+        document.getElementById('clearCompareBtn').addEventListener('click', () => {
+            sim.compareCount = 0;
+            document.getElementById('compareBody').innerHTML = `
+                <tr id="compareEmptyRow">
+                    <td colspan="5" class="py-2.5 px-2 text-center text-slate-400 italic">
+                        Lọc nước xong và bấm "+ Lưu so sánh" để đối chiếu các lần thử.
+                    </td>
+                </tr>
+            `;
+        });
+
+        function updateReadoutsAndSamples() {
+            const clarity = calcClarity();
+            document.getElementById('statClarity').textContent = sim.filteredWater > 0.03 ? `${clarity}%` : '--%';
+            document.getElementById('statTrapped').textContent = `${sim.trappedGravel} / ${sim.trappedSand} / ${sim.trappedCotton}`;
+
+            const dripEl = document.getElementById('statDrip');
+            if (sim.completedStep === 7 && sim.topWater > 0.02 && sim.seepProg > 0.8) {
+                dripEl.textContent = sim.holeSize === 'large' ? 'Nhanh' : 'Đều giọt';
+            } else if (sim.filteredWater > 0.03) {
+                dripEl.textContent = 'Hoàn tất';
+            } else {
+                dripEl.textContent = 'Chưa chảy';
+            }
+
+            // Cốc mẫu trước lọc
+            bscCtx.clearRect(0, 0, 38, 46);
+            const bFill = { low: 'rgba(180,145,95,0.55)', medium: 'rgba(146,110,62,0.78)', high: 'rgba(105,72,36,0.92)' }[sim.turbidity];
+            bscCtx.fillStyle = bFill;
+            bscCtx.fillRect(5, 12, 28, 29);
+            bscCtx.fillStyle = '#3e2723';
+            const dots = sim.turbidity === 'low' ? 8 : (sim.turbidity === 'medium' ? 18 : 28);
+            for (let i = 0; i < dots; i++) {
+                bscCtx.beginPath();
+                bscCtx.arc(8 + (i * 11) % 21, 15 + (i * 8) % 22, 1.4, 0, Math.PI * 2);
+                bscCtx.fill();
+            }
+            bscCtx.strokeStyle = '#475569';
+            bscCtx.lineWidth = 1.5;
+            bscCtx.strokeRect(5, 7, 28, 34);
+
+            // Cốc mẫu sau lọc
+            ascCtx.clearRect(0, 0, 38, 46);
+            const pill = document.getElementById('sampleSummaryPill');
+            const afterText = document.getElementById('afterSampleText');
+            if (sim.filteredWater > 0.03) {
+                const tint = Math.max(0, (100 - clarity) / 100) * 0.5;
+                ascCtx.fillStyle = 'rgba(125, 211, 252, 0.65)';
+                ascCtx.fillRect(5, 12, 28, 29);
+                if (tint > 0.02) {
+                    ascCtx.fillStyle = `rgba(146, 110, 62, ${tint})`;
+                    ascCtx.fillRect(5, 12, 28, 29);
+                }
+                pill.textContent = clarity >= 90 ? 'Nước trong rõ' : 'Giảm đục';
+                pill.className = 'text-[9.5px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 shrink-0';
+                afterText.textContent = `Độ trong ${clarity}%, đã giữ cặn.`;
+            } else {
+                pill.textContent = 'Chưa lọc nước';
+                pill.className = 'text-[9.5px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 shrink-0';
+                afterText.textContent = 'Chưa có nước ở Phần B.';
+            }
+            ascCtx.strokeStyle = '#475569';
+            ascCtx.lineWidth = 1.5;
+            ascCtx.strokeRect(5, 7, 28, 34);
+        }
+
+        function resizeCanvas() {
+            const rect = canvasContainer.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+            canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        window.addEventListener('resize', resizeCanvas);
+        if (window.ResizeObserver) {
+            new ResizeObserver(resizeCanvas).observe(canvasContainer);
+        }
+
+        function updateFrame() {
+            if (sim.isPaused) return;
+            const s = sim.speed;
+
+            if (sim.completedStep >= 1 && sim.cutProg < 1) {
+                sim.cutProg = Math.min(1, sim.cutProg + 0.025 * s);
+                if (sim.cutProg >= 1) syncControlsUI();
+            }
+            if (sim.completedStep >= 2 && sim.pierceProg < 1) {
+                sim.pierceProg = Math.min(1, sim.pierceProg + 0.028 * s);
+                if (sim.pierceProg >= 1) syncControlsUI();
+            }
+            if (sim.completedStep >= 3 && sim.assembleProg < 1) {
+                sim.assembleProg = Math.min(1, sim.assembleProg + 0.025 * s);
+                if (sim.assembleProg >= 1) syncControlsUI();
+            }
+            if (sim.completedStep >= 4 && sim.cottonProg < 1) {
+                sim.cottonProg = Math.min(1, sim.cottonProg + 0.028 * s);
+                if (sim.cottonProg >= 1) syncControlsUI();
+            }
+            if (sim.completedStep >= 5 && sim.sandProg < 1) {
+                sim.sandProg = Math.min(1, sim.sandProg + 0.028 * s);
+                if (sim.sandProg >= 1) syncControlsUI();
+            }
+            if (sim.completedStep >= 6 && sim.gravelProg < 1) {
+                sim.gravelProg = Math.min(1, sim.gravelProg + 0.028 * s);
+                if (sim.gravelProg >= 1) syncControlsUI();
+            }
+
+            for (let i = sim.fallingItems.length - 1; i >= 0; i--) {
+                const it = sim.fallingItems[i];
+                it.yOff += it.vy * s * 2.2;
+                if (it.yOff > 85) sim.fallingItems.splice(i, 1);
+            }
+
+            if (sim.completedStep === 7) {
+                if (sim.isPouring) {
+                    if (sim.pourTilt < 1) {
+                        sim.pourTilt = Math.min(1, sim.pourTilt + 0.045 * s);
+                    } else if (sim.beakerWater > 0) {
+                        const stepW = 0.01 * s;
+                        sim.beakerWater = Math.max(0, sim.beakerWater - stepW);
+                        sim.topWater = Math.min(0.95, sim.topWater + stepW * 0.9);
+                        if (Math.random() < 0.5 * s) sim.pourStreamDots.push({ t: 0, off: (Math.random() - 0.5) * 3 });
+                        const prob = sim.turbidity === 'low' ? 0.25 : (sim.turbidity === 'medium' ? 0.45 : 0.7);
+                        if (Math.random() < prob * s) spawnDirtBatch(1);
+                    } else {
+                        sim.isPouring = false;
+                        syncControlsUI();
+                    }
+                } else if (sim.pourTilt > 0) {
+                    sim.pourTilt = Math.max(0, sim.pourTilt - 0.045 * s);
+                }
+
+                for (let i = sim.pourStreamDots.length - 1; i >= 0; i--) {
+                    sim.pourStreamDots[i].t += 0.065 * s;
+                    if (sim.pourStreamDots[i].t >= 1) sim.pourStreamDots.splice(i, 1);
+                }
+
+                const thickFactor = 3 / (sim.cottonThick + sim.sandThick + sim.gravelThick);
+                const holeFactor = sim.holeSize === 'large' ? 1.45 : 1.0;
+                const flow = s * thickFactor * holeFactor;
+
+                if (sim.topWater > 0.03 && sim.seepProg < 1) {
+                    sim.seepProg = Math.min(1, sim.seepProg + 0.01 * flow);
+                }
+
+                if (sim.seepProg >= 0.85 && sim.topWater > 0.005) {
+                    const drain = 0.0032 * flow;
+                    sim.topWater = Math.max(0, sim.topWater - drain);
+                    sim.filteredWater = Math.min(0.95, sim.filteredWater + drain * 0.88);
+
+                    if (Math.random() < (sim.holeSize === 'large' ? 0.24 : 0.14) * flow) {
+                        const holes = [-10, -4, 4, 10];
+                        sim.drops.push({ ox: holes[Math.floor(Math.random() * holes.length)], ny: 0, vy: 0.022 });
+                    }
+                }
+
+                if (!sim.isPouring && sim.beakerWater <= 0.01 && sim.filteredWater >= 0.35 && !sim.experimentFinished) {
+                    sim.experimentFinished = true;
+                    syncControlsUI();
+                    if (!sim.worksheetAutoOpened) {
+                        sim.worksheetAutoOpened = true;
+                        document.getElementById('worksheetModal').classList.remove('hidden');
+                    }
+                }
+
+                for (const p of sim.dirtParticles) {
+                    if (p.trapped) continue;
+                    p.nx += p.vx * s;
+                    if (p.nx < 0.08) { p.nx = 0.08; p.vx *= -1; }
+                    if (p.nx > 0.92) { p.nx = 0.92; p.vx *= -1; }
+                    if (sim.topWater > 0.02 || sim.seepProg > 0.2) p.ny += p.vy * flow;
+
+                    if (p.targetLayer === 'gravel' && p.ny >= 1.0 + p.stopFrac * 0.8) {
+                        p.trapped = true;
+                        if (!p.counted) { p.counted = true; sim.trappedGravel++; }
+                    } else if (p.targetLayer === 'sand' && p.ny >= 2.0 + p.stopFrac * 0.8) {
+                        p.trapped = true;
+                        if (!p.counted) { p.counted = true; sim.trappedSand++; }
+                    } else if (p.targetLayer === 'cotton' && p.ny >= 3.0 + p.stopFrac * 0.7) {
+                        p.trapped = true;
+                        if (!p.counted) { p.counted = true; sim.trappedCotton++; }
+                    } else if (p.targetLayer === 'escape' && p.ny >= 3.9) {
+                        p.trapped = true;
+                        if (!p.counted) { p.counted = true; sim.escapedFine++; }
+                    }
+                }
+
+                for (let i = sim.drops.length - 1; i >= 0; i--) {
+                    const d = sim.drops[i];
+                    d.vy += 0.0022 * s;
+                    d.ny += d.vy * s;
+                    if (d.ny >= 1) {
+                        sim.ripples.push({ ox: d.ox, r: 2, alpha: 0.9 });
+                        sim.drops.splice(i, 1);
+                    }
+                }
+
+                for (let i = sim.ripples.length - 1; i >= 0; i--) {
+                    const rp = sim.ripples[i];
+                    rp.r += 0.65 * s;
+                    rp.alpha -= 0.02 * s;
+                    if (rp.alpha <= 0) sim.ripples.splice(i, 1);
+                }
+
+                updateReadoutsAndSamples();
+                if (sim.filteredWater > 0.08) syncControlsUI();
+            }
+        }
+
+        function renderFrame() {
+            const rect = canvasContainer.getBoundingClientRect();
+            const w = rect.width;
+            const h = rect.height;
+            if (w <= 0 || h <= 0) return;
+
+            ctx.clearRect(0, 0, w, h);
+
+            // Căn chính giữa cả chiều ngang và chiều dọc của khung hình thực hành
+            const scale = Math.min(w / 460, (h - 48) / 360);
+            const totalObjH = 275 * scale;
+            const tableY = Math.min(h - 24 * scale, h * 0.5 + totalObjH * 0.5 + 14 * scale);
+
+            // Vẽ mặt bàn thí nghiệm trải đều từ tableY xuống đáy khung
+            const tGrad = ctx.createLinearGradient(0, tableY, 0, h);
+            tGrad.addColorStop(0, '#ebd7b9');
+            tGrad.addColorStop(1, '#cba97c');
+            ctx.fillStyle = tGrad;
+            ctx.fillRect(0, tableY, w, h - tableY);
+
+            ctx.strokeStyle = '#c49a6c';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(0, tableY);
+            ctx.lineTo(w, tableY);
+            ctx.stroke();
+
+            if (sim.completedStep <= 2) {
+                drawStep1And2Props(w, tableY, scale);
+            } else {
+                drawStep3To7Filter(w, tableY, scale);
+            }
+        }
+
+        function drawStep1And2Props(w, tableY, scale) {
+            const cx = w * 0.5;
+            const bW = 90 * scale;
+            const capH = 12 * scale;
+            const partAH = 104 * scale;
+            const partBH = 132 * scale;
+
+            const tCut = easeCubic(sim.cutProg);
+            const bx = cx + 78 * scale * tCut;
+            const bBotY = tableY - 2 * scale;
+            const bTopY = bBotY - partBH;
+
+            const ax = cx - 78 * scale * tCut;
+            const aBotY = bTopY * (1 - tCut) + (tableY - 2 * scale) * tCut;
+            const aTopY = aBotY - partAH;
+
+            const holesDone = sim.completedStep >= 2 && sim.pierceProg > 0.35;
+
+            ctx.fillStyle = 'rgba(186, 230, 253, 0.38)';
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 2 * scale;
+            ctx.beginPath();
+            ctx.roundRect(bx - bW / 2, bTopY, bW, partBH, [0, 0, 10 * scale, 10 * scale]);
+            ctx.fill();
+            ctx.stroke();
+
+            if (holesDone) {
+                ctx.fillStyle = '#ffffff';
+                ctx.strokeStyle = '#0284c7';
+                ctx.lineWidth = 1.8 * scale;
+                ctx.beginPath();
+                ctx.arc(bx - bW / 2, bTopY + 24 * scale, 3.8 * scale, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            }
+
+            ctx.fillStyle = 'rgba(186, 230, 253, 0.42)';
+            ctx.beginPath();
+            ctx.moveTo(ax - 15 * scale, aTopY + capH);
+            ctx.lineTo(ax - bW / 2, aTopY + capH + 32 * scale);
+            ctx.lineTo(ax - bW / 2, aBotY);
+            ctx.lineTo(ax + bW / 2, aBotY);
+            ctx.lineTo(ax + bW / 2, aTopY + capH + 32 * scale);
+            ctx.lineTo(ax + 15 * scale, aTopY + capH);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#0284c7';
+            ctx.beginPath();
+            ctx.roundRect(ax - 17 * scale, aTopY, 34 * scale, capH, 2.5 * scale);
+            ctx.fill();
+            ctx.stroke();
+
+            if (holesDone) {
+                ctx.fillStyle = '#0f172a';
+                const rH = sim.holeSize === 'large' ? 1.8 : 1.2;
+                for (const dx of [-9, -4.5, 0, 4.5, 9]) {
+                    ctx.beginPath();
+                    ctx.arc(ax + dx * scale, aTopY + 3.5 * scale, rH * scale, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            if (sim.completedStep === 0 || (sim.completedStep === 1 && sim.cutProg < 0.6)) {
+                ctx.save();
+                ctx.strokeStyle = '#ef4444';
+                ctx.lineWidth = 1.8 * scale;
+                ctx.setLineDash([5 * scale, 4 * scale]);
+                ctx.beginPath();
+                ctx.moveTo(cx - bW * 0.65, bTopY);
+                ctx.lineTo(cx + bW * 0.65, bTopY);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            if (sim.completedStep === 2 && sim.pierceProg > 0.2) {
+                const rL = 24 * scale;
+                const lx1 = ax - 38 * scale;
+                const ly1 = aTopY - 24 * scale;
+                ctx.fillStyle = '#ffffff';
+                ctx.strokeStyle = '#0284c7';
+                ctx.lineWidth = 2 * scale;
+                ctx.beginPath();
+                ctx.arc(lx1, ly1, rL, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#0284c7';
+                ctx.beginPath();
+                ctx.arc(lx1, ly1, rL * 0.72, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#0f172a';
+                for (const [ox, oy] of [[-7, -5], [0, -7], [7, -5], [-8, 3], [0, 2], [8, 3]]) {
+                    ctx.beginPath();
+                    ctx.arc(lx1 + ox * scale, ly1 + oy * scale, 1.8 * scale, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            if (sim.showLabels && tCut > 0.6) {
+                drawLabel('Phần A', ax - bW / 2 - 8 * scale, aBotY - 28 * scale, 'right', '#0369a1', scale);
+                drawLabel('Phần B', bx + bW / 2 + 8 * scale, bBotY - 46 * scale, 'left', '#0369a1', scale);
+            }
+        }
+
+        function drawStep3To7Filter(w, tableY, scale) {
+            const cx = w * 0.5;
+            const bodyW = 112 * scale;
+            const partBW = 124 * scale;
+            const neckW = 34 * scale;
+            const capH = 12 * scale;
+
+            const botBY = tableY - 2 * scale;
+            const topBY = botBY - 180 * scale;
+            const topAY = topBY - 90 * scale;
+            const shoulderAY = topAY + 92 * scale;
+            const neckTopY = shoulderAY + 34 * scale;
+            const capBotY = neckTopY + capH;
+
+            const mediaAvailH = Math.max(40 * scale, neckTopY - (topAY + 44 * scale));
+            const sumW = sim.cottonThick + sim.sandThick + sim.gravelThick;
+            const cH = mediaAvailH * (sim.cottonThick / sumW);
+            const sH = mediaAvailH * (sim.sandThick / sumW);
+            const gH = mediaAvailH * (sim.gravelThick / sumW);
+
+            const cBotY = neckTopY;
+            const cTopY = cBotY - cH;
+            const sTopY = cTopY - sH;
+            const gTopY = sTopY - gH;
+            const wMinY = topAY + 10 * scale;
+
+            ctx.fillStyle = 'rgba(186, 230, 253, 0.32)';
+            ctx.beginPath();
+            ctx.roundRect(cx - partBW / 2, topBY, partBW, botBY - topBY, [0, 0, 10 * scale, 10 * scale]);
+            ctx.fill();
+
+            const maxCleanH = botBY - (capBotY + 18 * scale);
+            const curCleanH = maxCleanH * sim.filteredWater;
+            const cleanSurfY = botBY - curCleanH;
+
+            for (const d of sim.drops) {
+                const dx = cx + d.ox * scale;
+                const sy = capBotY + 2 * scale;
+                const ey = Math.max(sy + 4, cleanSurfY);
+                const dy = sy + (ey - sy) * d.ny;
+                ctx.fillStyle = 'rgba(14, 165, 233, 0.85)';
+                ctx.beginPath();
+                ctx.arc(dx, dy, 2.8 * scale, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            if (curCleanH > 1) {
+                const clarity = calcClarity();
+                const tint = Math.max(0, (100 - clarity) / 100) * 0.45;
+                ctx.save();
+                ctx.beginPath();
+                ctx.roundRect(cx - partBW / 2 + 2 * scale, cleanSurfY, partBW - 4 * scale, curCleanH, [0, 0, 9 * scale, 9 * scale]);
+                ctx.clip();
+                ctx.fillStyle = 'rgba(125, 211, 252, 0.55)';
+                ctx.fillRect(cx - partBW / 2, cleanSurfY, partBW, curCleanH);
+                if (tint > 0.02) {
+                    ctx.fillStyle = `rgba(146, 110, 62, ${tint})`;
+                    ctx.fillRect(cx - partBW / 2, cleanSurfY, partBW, curCleanH);
+                }
+                ctx.restore();
+
+                for (const rp of sim.ripples) {
+                    ctx.strokeStyle = `rgba(255,255,255,${rp.alpha})`;
+                    ctx.lineWidth = 1.4;
+                    ctx.beginPath();
+                    ctx.ellipse(cx + rp.ox * scale, cleanSurfY, rp.r * scale, rp.r * 0.3 * scale, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+            }
+
+            const tAsm = easeCubic(sim.assembleProg);
+            ctx.save();
+            if (tAsm < 1) {
+                const midY = (topAY + capBotY) / 2;
+                ctx.translate(cx - 60 * scale * (1 - tAsm), midY - Math.sin(tAsm * Math.PI) * 40 * scale);
+                ctx.rotate(Math.PI * (1 - tAsm));
+                ctx.translate(-cx, -midY);
+            }
+
+            const halfW = bodyW / 2 - 2 * scale;
+            const halfN = neckW / 2 - 2 * scale;
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(cx - halfW, topAY);
+            ctx.lineTo(cx + halfW, topAY);
+            ctx.lineTo(cx + halfW, shoulderAY);
+            ctx.quadraticCurveTo(cx + halfW, shoulderAY + 16 * scale, cx + halfN, neckTopY);
+            ctx.lineTo(cx - halfN, neckTopY);
+            ctx.quadraticCurveTo(cx - halfW, shoulderAY + 16 * scale, cx - halfW, shoulderAY);
+            ctx.closePath();
+            ctx.clip();
+
+            if (sim.cottonProg > 0) {
+                const curCH = cH * sim.cottonProg;
+                const curCTop = cBotY - curCH;
+                ctx.fillStyle = '#f1f5f9';
+                ctx.fillRect(cx - halfW, curCTop, bodyW, curCH);
+
+                if (sim.seepProg > 0.65) {
+                    ctx.fillStyle = 'rgba(120, 90, 60, 0.25)';
+                    ctx.fillRect(cx - halfW, curCTop, bodyW, curCH * 0.45);
+                }
+
+                for (const c of sim.cottonClouds) {
+                    const fx = cx - halfW + c.nx * bodyW;
+                    const fy = curCTop + c.ny * curCH;
+                    ctx.fillStyle = '#ffffff';
+                    ctx.strokeStyle = 'rgba(100, 116, 139, 0.55)';
+                    ctx.lineWidth = 1.1 * scale;
+                    ctx.beginPath();
+                    ctx.arc(fx, fy, c.r * scale, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+
+                ctx.strokeStyle = 'rgba(71, 85, 105, 0.5)';
+                ctx.lineWidth = 1.0 * scale;
+                for (const st of sim.cottonStrands) {
+                    ctx.beginPath();
+                    ctx.ellipse(cx - halfW + st.nx * bodyW, curCTop + st.ny * curCH, st.rx * scale, st.ry * scale, 0, st.sAngle, st.eAngle);
+                    ctx.stroke();
+                }
+            }
+
+            if (sim.sandProg > 0) {
+                const curSH = sH * sim.sandProg;
+                const curSTop = cTopY - curSH;
+                ctx.fillStyle = sim.seepProg > 0.35 ? '#d99b26' : '#f3ce68';
+                ctx.fillRect(cx - halfW, curSTop, bodyW, curSH);
+                for (const sg of sim.sandGrains) {
+                    ctx.fillStyle = sg.color;
+                    ctx.beginPath();
+                    ctx.arc(cx - halfW + sg.nx * bodyW, curSTop + sg.ny * curSH, sg.r * scale, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            if (sim.gravelProg > 0) {
+                const curGH = gH * sim.gravelProg;
+                const curGTop = sTopY - curGH;
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillRect(cx - halfW, curGTop, bodyW, curGH);
+                for (const pb of sim.pebbles) {
+                    ctx.save();
+                    ctx.translate(cx - halfW + pb.nx * bodyW, curGTop + pb.ny * curGH);
+                    ctx.rotate(pb.rot);
+                    ctx.fillStyle = pb.color;
+                    ctx.strokeStyle = 'rgba(15, 23, 42, 0.45)';
+                    ctx.lineWidth = 0.8 * scale;
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, pb.rx * scale, pb.ry * scale, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            }
+
+            for (const it of sim.fallingItems) {
+                const ix = cx - halfW + it.nx * bodyW;
+                const iy = topAY + it.yOff * scale;
+                ctx.fillStyle = it.type === 'cotton' ? '#ffffff' : (it.type === 'sand' ? '#eab308' : '#78716c');
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.arc(ix, iy, it.size * scale, 0, Math.PI * 2);
+                ctx.fill();
+                if (it.type === 'cotton') ctx.stroke();
+            }
+
+            if (sim.topWater > 0.005) {
+                const curTH = (gTopY - wMinY) * sim.topWater;
+                const surfY = gTopY - curTH;
+                const alpha = { low: 0.55, medium: 0.75, high: 0.88 }[sim.turbidity];
+                ctx.fillStyle = `rgba(146, 110, 62, ${alpha})`;
+                ctx.fillRect(cx - halfW, surfY, bodyW, curTH);
+            }
+
+            for (const p of sim.dirtParticles) {
+                const px = cx - halfW + p.nx * bodyW;
+                let py;
+                if (p.ny <= 1) {
+                    const curTH = Math.max(6 * scale, (gTopY - wMinY) * sim.topWater);
+                    py = (gTopY - curTH) + p.ny * curTH;
+                } else if (p.ny <= 2) {
+                    py = gTopY + (p.ny - 1) * (sTopY - gTopY);
+                } else if (p.ny <= 3) {
+                    py = sTopY + (p.ny - 2) * (cTopY - sTopY);
+                } else {
+                    py = cTopY + Math.min(1, p.ny - 3) * (cBotY - cTopY) * 0.55;
+                }
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(px, py, p.size * scale, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 2 * scale;
+            ctx.beginPath();
+            ctx.moveTo(cx - bodyW / 2, topAY);
+            ctx.lineTo(cx - bodyW / 2, shoulderAY);
+            ctx.quadraticCurveTo(cx - bodyW / 2, shoulderAY + 16 * scale, cx - neckW / 2, neckTopY);
+            ctx.moveTo(cx + bodyW / 2, topAY);
+            ctx.lineTo(cx + bodyW / 2, shoulderAY);
+            ctx.quadraticCurveTo(cx + bodyW / 2, shoulderAY + 16 * scale, cx + neckW / 2, neckTopY);
+            ctx.stroke();
+
+            ctx.fillStyle = '#0284c7';
+            ctx.beginPath();
+            ctx.roundRect(cx - neckW / 2 - 2 * scale, neckTopY, neckW + 4 * scale, capH, 2.5 * scale);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#0f172a';
+            const rH = sim.holeSize === 'large' ? 1.8 : 1.2;
+            for (const dx of [-9, -4.5, 0, 4.5, 9]) {
+                ctx.beginPath();
+                ctx.arc(cx + dx * scale, capBotY - 2 * scale, rH * scale, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 2.2 * scale;
+            ctx.beginPath();
+            ctx.moveTo(cx - partBW / 2, topBY);
+            ctx.lineTo(cx - partBW / 2, botBY - 10 * scale);
+            ctx.quadraticCurveTo(cx - partBW / 2, botBY, cx - partBW / 2 + 10 * scale, botBY);
+            ctx.lineTo(cx + partBW / 2 - 10 * scale, botBY);
+            ctx.quadraticCurveTo(cx + partBW / 2, botBY, cx + partBW / 2, botBY - 10 * scale);
+            ctx.lineTo(cx + partBW / 2, topBY);
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#0284c7';
+            ctx.lineWidth = 2 * scale;
+            ctx.beginPath();
+            ctx.arc(cx - partBW / 2, topBY + 26 * scale, 3.8 * scale, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            if (sim.completedStep === 7 && (sim.isPouring || sim.pourTilt > 0.01)) {
+                const px = cx + 52 * scale;
+                const py = topAY - 16 * scale;
+                ctx.save();
+                ctx.translate(px, py);
+                ctx.rotate(-sim.pourTilt * 0.9);
+                const bw = 40 * scale;
+                const bh = 52 * scale;
+                if (sim.beakerWater > 0.02) {
+                    const wh = bh * 0.7 * sim.beakerWater;
+                    ctx.fillStyle = 'rgba(146, 110, 62, 0.82)';
+                    ctx.fillRect(-bw / 2 + 2, bh / 2 - wh - 2, bw - 4, wh);
+                }
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 1.8 * scale;
+                ctx.strokeRect(-bw / 2, -bh / 2, bw, bh);
+                ctx.restore();
+
+                if (sim.pourTilt > 0.78 && sim.beakerWater > 0.02) {
+                    ctx.strokeStyle = 'rgba(146, 110, 62, 0.8)';
+                    ctx.lineWidth = 5 * scale;
+                    ctx.beginPath();
+                    ctx.moveTo(px - 26 * scale, py - 6 * scale);
+                    ctx.lineTo(cx + 8 * scale, gTopY - 6 * scale);
+                    ctx.stroke();
+                }
+            }
+
+            if (sim.showLabels && tAsm > 0.9) {
+                const lx = cx - partBW / 2 - 12 * scale;
+                const rx = cx + partBW / 2 + 12 * scale;
+                drawLabel('Phần A', cx - bodyW / 2, topAY + 20 * scale, 'right', '#0369a1', scale, lx);
+                drawLabel('Lỗ nhỏ', cx - partBW / 2, topBY + 26 * scale, 'right', '#0284c7', scale, lx);
+                drawLabel('Phần B', cx - partBW / 2, botBY - 50 * scale, 'right', '#0369a1', scale, lx);
+
+                if (sim.topWater > 0.05) drawLabel('Nước đục', cx + bodyW * 0.4, gTopY - 12 * scale, 'left', '#78350f', scale, rx);
+                if (sim.gravelProg > 0.4) drawLabel('Sỏi', cx + bodyW * 0.45, (gTopY + sTopY) / 2, 'left', '#44403c', scale, rx);
+                if (sim.sandProg > 0.4) drawLabel('Cát', cx + bodyW * 0.45, (sTopY + cTopY) / 2, 'left', '#b45309', scale, rx);
+                if (sim.cottonProg > 0.4) drawLabel('Bông', cx + bodyW * 0.35, (cTopY + cBotY) / 2, 'left', '#334155', scale, rx);
+                if (sim.filteredWater > 0.03) drawLabel('Nước sau lọc', cx + partBW * 0.35, botBY - 18 * scale, 'left', '#047857', scale, rx);
+            }
+        }
+
+        function drawLabel(text, tx, ty, align, color, scale, lineEndX) {
+            const endX = lineEndX !== undefined ? lineEndX : tx;
+            ctx.save();
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 1.2 * scale;
+            ctx.beginPath();
+            ctx.moveTo(tx, ty);
+            ctx.lineTo(endX, ty);
+            ctx.stroke();
+
+            ctx.font = `700 ${Math.max(9.5, Math.round(11 * scale))}px "Be Vietnam Pro", sans-serif`;
+            const pad = 10 * scale;
+            const bw = ctx.measureText(text).width + pad;
+            const bh = 18 * scale;
+            const bx = align === 'right' ? endX - bw - 2 * scale : endX + 2 * scale;
+            const by = ty - bh / 2;
+
+            ctx.fillStyle = 'rgba(255,255,255,0.94)';
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.roundRect(bx, by, bw, bh, 5 * scale);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = color;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, bx + bw / 2, ty + 0.5);
+            ctx.restore();
+        }
+
+        function easeCubic(t) {
+            return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        }
+
+        function loop() {
+            updateFrame();
+            renderFrame();
+            requestAnimationFrame(loop);
+        }
+
+        window.onload = function () {
+            initTextures();
+            resizeCanvas();
+            resetExperiment();
+            requestAnimationFrame(loop);
+        };
+    </script>
+</body>
+</html>
